@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# gemmi, the out-of-process oracle of `make pdb-oracle` and `make mmcif-oracle`, pinned by
+# version and by the hash of every CPython 3.12+ wheel (scripts/pip-hashes.sh). CI installs
+# this file alone; scripts/oracle-requirements.txt includes it for .venv-oracle. A gemmi
+# release is a change of oracle: bump it here, with its hashes, and run both oracles.
+gemmi==0.7.5 \
+    --hash=sha256:0b7ddf3f93688a8a7893858b45cb4df5ee324309939f461fc3734db575bde44c \
+    --hash=sha256:1aa3abfca7b65557ee1efba1247729d322c838a6c67371de6731125d2a337ed7 \
+    --hash=sha256:217bb9ac9da7c90704026dacfc0a0652a38f4df1e318225d8f35c75f1f8c7ebf \
+    --hash=sha256:255ca0b0a7f6fb0bf4322f2d69c5f94edf6e95fb801bc1d120ca8dd93b646065 \
+    --hash=sha256:2da5d5c1d31fc8c3bffe7530c697c97f8389edff57e8b12898218c588c4f0dac \
+    --hash=sha256:419c36d9ea0f28dda0ff0d6db17035170d0888ca78aff82a0f9f604613aec58f \
+    --hash=sha256:5144f107f2bca479d1b8266a79649bd631ee92c5b1319b27b0279157331ebc89 \
+    --hash=sha256:5682920985109c6a08616ae9aae080f8b46a9714534dc864b535e3e6d203d5b8 \
+    --hash=sha256:647e25ce2f78c3da2577503892556d8aba0bc3014085affc82d375794b239a30 \
+    --hash=sha256:667fe4c20ef52a36dad397367c282293edf9deedfee58c03da2f89bf89099589 \
+    --hash=sha256:6d30fa7ae889149c22dbb58899e77117e6548edc6e8ccfae3b4b2a259464d2ee \
+    --hash=sha256:74e1b5177b626aadb819fd8168f5d6064c04a2a1e45c87f357a96d30ddafc749 \
+    --hash=sha256:750b4d9751aaf1460ac4f0f45308ddced25f47bcf7a30355eb3b1f779f03952a \
+    --hash=sha256:789f0e05e8ad020c69011351c54cc1a9555f6aaf2ac18e00e5624eb5255c309d \
+    --hash=sha256:8d015f560ad436fcecb9a9577f1ad304f5a45496a95c1f28326f0277b8044337 \
+    --hash=sha256:a1fdb6f72006495b5119e3a8bb5c3185efa708b785bd4a5ce4397ef7abb3fec7 \
+    --hash=sha256:a9b92612cb33cbd1788c7620a1445b506459f927032cde2a761b91e5754c512d \
+    --hash=sha256:ad1f72ffa24adbfaf259e11471f6f071a668667f6ca846051f3bfea024fd337d \
+    --hash=sha256:bdc67ad4a7fc420974ab3102f7f6ad1517fa0c3d9f2f7561e42e5f7017635242 \
+    --hash=sha256:c7d8b08c33fe6ba375223306149092440c69cbfbd55c3d3e3436e5fb315a225d \
+    --hash=sha256:e496880ef0e2f5c929302db2d5e3489c48af1b70a3653870defafb17384e64b7 \
+    --hash=sha256:e72db1f4580a24c1ff9a2426bab8b6b407ffdb394ec7417f40dfea68a3fc2505 \
+    --hash=sha256:ea386ec725baa7253e1aa146540d4f8f8145fc32a26d0ac025be97fd7f593557 \
+    --hash=sha256:ef9b6ada1c00c6ba7c7a5b9e938cc3b45d83e775c23d12bf63b6882d5f3cdd6b \
+    --hash=sha256:f1e6547e3af4fa23664a2bf7775478ebc1799a914d96560140c7dff366e0cded \
+    --hash=sha256:f2bd55985d7cf4403985118f677a187a3f0bb96fd314fb4582e66c2ab4a752ec \
+    --hash=sha256:f34643c917c9ae0c26cded3044ad4634987469797188782b882cd2812c7769b1 \
+    --hash=sha256:fef67aa026e523f43ced23afb8204b314cdf5770eaea97b4a06ac236d782cb10

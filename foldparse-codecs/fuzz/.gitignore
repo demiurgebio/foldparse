@@ -1,0 +1,14 @@
+/target
+/corpus
+/artifacts
+/coverage
+
+# Fuzz seed covers are kept local: hash-named binary blobs, regenerable with a
+# discovery run and `cargo fuzz cmin`. The small hand-written seeds of the text and hybrid-36 targets ship, so `make fuzz-seed`
+# seeds them on a clean clone.
+/seeds/*
+!/seeds/README.md
+!/seeds/mmcif_parse/
+!/seeds/pdb_parse/
+!/seeds/hybrid_36_roundtrip/
+!/seeds/seq_parse/

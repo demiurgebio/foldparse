@@ -1,0 +1,296 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# Standalone cargo-fuzz workspace for foldparse-codecs.
+#
+# Differential fuzzing: a property target drives a PRODUCTION codec decoder
+# against an INDEPENDENTLY written oracle — a second implementation, or the
+# defining property of the output (RunLength: Σcount == srcSize; IntegerPacking:
+# exactly srcSize i32s out, exactly n cells consumed) — over unbounded random
+# input. A disagreement is an ORACLE DIVERGENCE: minimize with `cargo fuzz tmin`,
+# then fix the bug. Oracles live in this
+# crate's `src/lib.rs`, kept OUT of the production `foldparse-codecs` surface so
+# they can never become the thing under test.
+#
+# Separate (workspace-EXCLUDED) crate: it needs cargo-fuzz and a fuzzing profile, so
+# it stays off the core workspace's build/lint/test path. Built with `make fuzz-build`,
+# on the nightly rust-toolchain.toml pins.
+[package]
+name = "foldparse-codecs-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+# Matches the workspace's pinned toolchain (not codecs' stable MSRV).
+rust-version = "1.93"
+
+[package.metadata]
+cargo-fuzz = true
+
+[lints]
+workspace = true
+
+# Standalone workspace so cargo-fuzz does not walk up into the core workspace.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+libfuzzer-sys = { version = "0.4", features = ["arbitrary-derive"] }
+arbitrary = { version = "1", features = ["derive"] }
+
+[dependencies.foldparse-codecs]
+path = ".."
+
+# The reader sits below the codec chain (bytes -> Value -> descriptor -> decode);
+# the byte-level no-panic targets drive it directly.
+[dependencies.foldparse-msgpack]
+path = "../../foldparse-msgpack"
+
+# The text / fixed-column front ends (mmcif, pdb): their `parse` entry points are the
+# other attacker-facing surface, so this workspace fuzzes them too.
+[dependencies.foldparse-mmcif]
+path = "../../foldparse-mmcif"
+
+[dependencies.foldparse-pdb]
+path = "../../foldparse-pdb"
+
+# Sequence parsing and biological-assembly expansion: file-reachable, exposed to Python.
+[dependencies.foldparse-msa]
+path = "../../foldparse-msa"
+
+[dependencies.foldparse-binarycif]
+path = "../../foldparse-binarycif"
+
+# The writer targets build the AtomArray they write.
+[dependencies.foldparse-model]
+path = "../../foldparse-model"
+
+# ── Targets. Each a `#![no_main]` libfuzzer bin; test/doc/bench off.
+[[bin]]
+name = "msgpack_decode"
+path = "fuzz_targets/msgpack_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bcif_decode"
+path = "fuzz_targets/bcif_decode.rs"
+test = false
+doc = false
+bench = false
+
+# Structure-aware sibling of bcif_decode: builds a VALID descriptor from a typed
+# Arbitrary AST via foldParse's own msgpack writer, so the fuzzer spends its budget
+# on codec PARAMETERS (esp. the float codecs absent from every real .bcif) rather
+# than on re-deriving a well-formed envelope. No external serializer.
+[[bin]]
+name = "bcif_decode_structured"
+path = "fuzz_targets/bcif_decode_structured.rs"
+test = false
+doc = false
+bench = false
+
+# ── Text / fixed-column reader no-panic targets (mmcif, pdb): the `parse` entry points
+# over unbounded input, plus the _atom_site bridge on the mmCIF path.
+[[bin]]
+name = "mmcif_parse"
+path = "fuzz_targets/mmcif_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pdb_parse"
+path = "fuzz_targets/pdb_parse.rs"
+test = false
+doc = false
+bench = false
+
+# ── Per-codec property targets (structure-aware via `arbitrary`). Each asserts a
+# codec law — the coverage-guided, unbounded sibling of a `prop_*` proptest. The
+# string codec (string_array) is the highest value
+# here: tested-tier, no Lean proof, so these targets are primary evidence.
+[[bin]]
+name = "delta_roundtrip"
+path = "fuzz_targets/delta_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "run_length_roundtrip"
+path = "fuzz_targets/run_length_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "integer_packing_roundtrip"
+path = "fuzz_targets/integer_packing_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "byte_array_roundtrip"
+path = "fuzz_targets/byte_array_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "string_array_roundtrip"
+path = "fuzz_targets/string_array_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+# IntervalQuantization is float/lossy — no roundtrip law — so its target is a
+# no-panic driver over adversarial step indices + interval params (the float
+# codec with no dedicated real corpus; seeded by scripts/fuzz-seeds.py).
+[[bin]]
+name = "interval_quantization_nopanic"
+path = "fuzz_targets/interval_quantization_nopanic.rs"
+test = false
+doc = false
+bench = false
+
+# FixedPoint float decode: no panic, and only finite values; drives the
+# NonFiniteFactor branches directly.
+[[bin]]
+name = "fixed_point_nopanic"
+path = "fuzz_targets/fixed_point_nopanic.rs"
+test = false
+doc = false
+bench = false
+
+# hybrid-36 (foldparse-pdb): real-width roundtrip + no-panic decode, the
+# unbounded sibling of the bounded-Kani all-i32 round-trip proof.
+[[bin]]
+name = "hybrid_36_roundtrip"
+path = "fuzz_targets/hybrid_36_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+# ── The two gap-closing targets (see the dependency comment above). Each is a
+# plain no-panic driver rather than a differential: there is no independent oracle
+# for FASTA/assembly semantics in-tree, and inventing one would be inventing a
+# second implementation to disagree with. The contract under test is the product
+# contract -- never panic, never OOM, on adversarial input.
+[[bin]]
+name = "seq_parse"
+path = "fuzz_targets/seq_parse.rs"
+test = false
+doc = false
+bench = false
+
+# Assembly expansion MULTIPLIES (opers x chains x atoms); the internal caps are
+# part of what is under test.
+[[bin]]
+name = "bcif_assembly"
+path = "fuzz_targets/bcif_assembly.rs"
+test = false
+doc = false
+bench = false
+
+# ── Writer targets: an arbitrary AtomArray (src/lib.rs) is written and read back.
+# The writer refuses it, or the reader returns what was written.
+[[bin]]
+name = "mmcif_write_roundtrip"
+path = "fuzz_targets/mmcif_write_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+# PDB text is lossy: the read is compared with what the format carries.
+[[bin]]
+name = "pdb_write_roundtrip"
+path = "fuzz_targets/pdb_write_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bcif_write_roundtrip"
+path = "fuzz_targets/bcif_write_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+# ── Limit targets: one input read under two settings of a reader's `Limits`. A
+# limit only refuses.
+[[bin]]
+name = "bcif_limits"
+path = "fuzz_targets/bcif_limits.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mmcif_limits"
+path = "fuzz_targets/mmcif_limits.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pdb_limits"
+path = "fuzz_targets/pdb_limits.rs"
+test = false
+doc = false
+bench = false
+
+# cargo-fuzz already injects `-Cdebug-assertions -Coverflow-checks`; pin them in
+# the profile too, so an overflow a Kani bound rules out traps loudly instead of
+# wrapping silently.
+[profile.release]
+debug = true
+debug-assertions = true
+overflow-checks = true
+
+# BEGIN house lint standard 1.0.0-draft: tiers all std. Generated by assemble.sh; edit .lints/, not this block.
+[workspace.lints]
+rust.unsafe_code = "deny"                      # a site that needs unsafe carries #[expect(unsafe_code, reason)] and is on the unsafe allowlist
+rust.unsafe_op_in_unsafe_fn = "deny"           # warn-only on edition 2024; deny for 2021 crates too
+rust.unused = { level = "deny", priority = -1 }
+rust.unfulfilled_lint_expectations = "deny"    # a stale #[expect] breaks the gate
+rust.unused_qualifications = "deny"
+rust.unused_lifetimes = "deny"
+rust.redundant_lifetimes = "deny"
+rust.unit_bindings = "deny"
+rust.ambiguous_negative_literals = "deny"
+rust.macro_use_extern_crate = "deny"
+clippy.all = { level = "deny", priority = -1 }
+clippy.pedantic = { level = "warn", priority = -1 }  # fatal in the gate under -D warnings; warn so a local build still links
+clippy.unwrap_used = "deny"
+clippy.expect_used = "deny"
+clippy.panic = "deny"
+clippy.unreachable = "deny"
+clippy.todo = "deny"
+clippy.unimplemented = "deny"
+clippy.indexing_slicing = "deny"
+clippy.string_slice = "deny"
+clippy.panic_in_result_fn = "deny"
+clippy.missing_assert_message = "deny"         # ignores test functions by design
+clippy.fallible_impl_from = "deny"             # nursery; a From that can panic is a TryFrom
+clippy.unused_result_ok = "deny"
+clippy.let_underscore_must_use = "deny"
+clippy.map_err_ignore = "deny"
+clippy.mem_forget = "deny"
+clippy.dbg_macro = "deny"
+clippy.rest_pat_in_fully_bound_structs = "deny"
+clippy.wildcard_dependencies = "deny"
+clippy.incompatible_msrv = "deny"
+clippy.lint_groups_priority = "deny"
+clippy.allow_attributes = "deny"               # outer #[allow] becomes #[expect]; inner #![allow] is the gate's job
+clippy.allow_attributes_without_reason = "deny"
+clippy.let_underscore_untyped = "deny"         # restriction; `let _: T = ..` names what is dropped
+clippy.ignore_without_reason = "deny"          # an #[ignore] says why
+cargo.unused_dependencies = "deny"             # cargo's own lint, stable since 1.100; never flags dev-dependencies; older cargo warns "unused manifest key" and enforces nothing
+rust.missing_debug_implementations = "deny"    # secret types write a redacting Debug by hand
+clippy.exit = "deny"                           # fires outside main only: return an error to main
+clippy.negative_feature_names = "deny"         # features are additive; no `no-std` feature
+rust.unexpected_cfgs = { level = "deny", check-cfg = ['cfg(kani)', 'cfg(fuzzing)'] }
+clippy.doc_markdown = "allow"
+# END house lint standard

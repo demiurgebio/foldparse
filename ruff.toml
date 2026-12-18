@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# ruff 0.17.6, pinned in scripts/ruff-requirements.txt and run by scripts/ruff.sh.
+line-length = 100
+target-version = "py38"   # foldparse-python's requires-python
+# Python files only: the examples in the Markdown keep their aligned comments.
+include = ["*.py", "*.pyi", "**/pyproject.toml"]
+# The vendored oracles run verbatim and are never edited.
+extend-exclude = ["reference"]
+
+[lint]
+# ruff's defaults, plus pycodestyle in full, bugbear, pyupgrade, comprehensions, simplify,
+# pie, ruff's own rules and bandit.
+extend-select = ["E", "W", "B", "UP", "C4", "SIM", "PIE", "RUF", "S"]
+ignore = [
+  "S101",     # the smoke scripts test with assert, and run without -O
+  "EXE001",   # scripts run through their interpreter (python3 scripts/x.py), as shell scripts do
+]
+
+[lint.per-file-ignores]
+# A smoke script skips before it imports what only its corpus run needs.
+"foldparse-python/tests/*.py" = ["E402"]
+
+[lint.isort]
+known-first-party = ["foldparse"]
+known-local-folder = ["_harness"]   # the smoke scripts' helper, beside them in tests/

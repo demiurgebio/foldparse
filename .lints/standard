@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# House lint standard, vendored.
+version 1.0.0-draft
+sha256 146003d80f0bf842a76fedc4def09812014be49c7f18780ca56317bd6247c83f
+# The seven libraries: no_std + alloc parsers and codecs of untrusted bytes, each with a public
+# API. Not tier std: none links std outside its tests and examples. Not tier kani: codecs and pdb hold Kani
+# harnesses, but cfg(fuzzing) is declared too, so .lints/local/root sets unexpected_cfgs.
+workspace . lib no_std arith
+# The cargo-fuzz workspace: binaries that link std, built on a floating nightly.
+workspace foldparse-codecs/fuzz std
+# The PyO3 extension module, outside the workspace: links std.
+package foldparse-python lib std arith

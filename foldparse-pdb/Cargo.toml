@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# foldparse-pdb — legacy PDB flat-file parser + hybrid-36, populating the shared
+# foldparse-model AtomArray. no_std (hybrid-36 needs no alloc; the record parser
+# does), zero external runtime deps. The hybrid-36 integer codec is PROVED-tier
+# (Kani); the record parser is TESTED-tier.
+[package]
+name = "foldparse-pdb"
+description = "Parse and write the legacy PDB format (ATOM and HETATM records) with hybrid-36 numbering, as a columnar AtomArray. no_std + alloc."
+keywords = ["pdb", "hybrid-36", "protein", "structural-biology", "bioinformatics"]
+categories = ["parser-implementations", "science::bioinformatics", "no-std"]
+readme = "README.md"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+# The record parser builds the shared AtomArray; hybrid-36 alone needs nothing.
+foldparse-model = { workspace = true }
+
+# Dev-only: the .pdb-vs-BinaryCIF differential (examples/pdb_vs_binary.rs) decodes
+# the same structure via the binary path and compares the author-numbered view.
+# Never a runtime dep — not in the published crate or the SBOM.
+[dev-dependencies]
+foldparse-binarycif = { workspace = true }
+
+[lints]
+workspace = true

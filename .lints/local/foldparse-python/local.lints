@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# Format and codec names (BinaryCIF, mmCIF, AtomWorks) are prose nouns, not identifiers.
+clippy.doc_markdown = "allow"

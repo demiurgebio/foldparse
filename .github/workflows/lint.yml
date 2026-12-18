@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# The lint gates of `make check`: `make lint`, which the pre-push hook also runs, after
+# `make hooks`. The tools are pinned (scripts/install-lint-tools.sh, scripts/ruff.sh), and
+# clippy runs on both lint toolchains. Hardened and time-limited as ci.yml is.
+---
+name: lint
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint · fmt · lints-gate · clippy matrix · doc · md · sh · yaml · py
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411  # v2.19.4
+        with:
+          # audit: rustup reaches static.rust-lang.org, cargo crates.io, the tool installs
+          # GitHub releases and PyPI.
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install the lint toolchains (the pin and 1.100.0)
+        run: |
+          pin=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
+          for tc in "$pin" 1.100.0; do
+            rustup toolchain install "$tc" --profile minimal \
+              --component clippy,rustfmt --target thumbv7em-none-eabi
+          done
+
+      - name: Install the lint tools
+        run: |
+          sh scripts/install-lint-tools.sh "$RUNNER_TEMP/lint-tools"
+          echo "$RUNNER_TEMP/lint-tools/bin" >> "$GITHUB_PATH"
+
+      - name: Install the hooks
+        run: make hooks
+
+      - name: The lint gates
+        run: make lint

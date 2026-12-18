@@ -1,0 +1,6 @@
+#\#CIF_2.0
+data_LIST
+loop_
+_z.a
+_z.b
+[1 2 3] 4

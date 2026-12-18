@@ -1,0 +1,62 @@
+# Rust build artifacts
+/target
+**/target
+Cargo.lock.bak
+
+# Kani / proof scratch
+.kani-stamps/
+*.out
+
+# cargo-mutants output (`mutants.out/` matches `*.out`; the `.old` sibling does not)
+mutants.out*/
+
+# Lean build
+lean/.lake/
+lean/build/
+
+# Editor / OS
+*.swp
+.DS_Store
+
+# Fetched real-world test corpus (regenerable via scripts/fetch-corpus.sh /
+# scripts/m2-fetch-sample.sh; not vendored), the ledger's files
+# (scripts/fetch-repro-corpus.sh) + the sweep's oracle decode cache
+/tests/data/bcif/
+/tests/data/repro/
+/tests/data/pdb/
+/tests/data/pdb-redo/
+/tests/data/mmcif/
+/tests/data/mmcif-ledger/
+/tests/data/m2-oracle/
+
+# Differential-oracle Python venv (rebuild via scripts/oracle-requirements.txt)
+/.venv-oracle/
+
+# maturin build venv for the Python binding (rebuild: scripts/build-python.sh, from scripts/python-requirements.txt)
+/.venv-build/
+# one venv per version, made by scripts/test-biotite.sh
+/.venv-biotite-*/
+
+# the pinned ruff, installed by scripts/ruff.sh
+/.venv-ruff/
+# Generated before a wheel build: scripts/third-party-notices.sh
+/foldparse-python/THIRD-PARTY-NOTICES
+
+# Python bytecode caches (oracle import side-effect)
+__pycache__/
+*.pyc
+
+# Compiled native Python extension — a platform-specific build artifact
+# (rebuild: `make python`, or `maturin develop` in foldparse-python).
+*.so
+*.pyd
+*.dylib
+
+# PDBx/mmCIF data dictionary — 5.7 MB, CC0 (wwPDB), REFERENCE-ONLY (no build,
+# test, or script depends on it). Fetch it instead of vendoring, per the same
+# discipline as the RCSB corpora: scripts/fetch-dict.sh
+/reference/mmcif_pdbx_v50.dic
+
+# lake-generated, and it bakes in a machine-specific absolute path to the local
+# Aeneas checkout — regenerate with `lake update` rather than committing it.
+/lean/lake-manifest.json

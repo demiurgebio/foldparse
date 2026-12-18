@@ -1,0 +1,89 @@
+cff-version: 1.2.0
+message: "Works foldParse is built on or checked against. To cite foldParse itself, use CITATION.cff."
+title: "References for foldParse"
+authors:
+  - family-names: Esler
+    given-names: Mark
+references:
+  - type: article
+    title: "BinaryCIF and CIFTools—Lightweight, efficient and extensible macromolecular data management"
+    authors:
+      - {family-names: Sehnal, given-names: David}
+      - {family-names: Bittrich, given-names: Sebastian}
+      - {family-names: Velankar, given-names: Sameer}
+      - {family-names: Koča, given-names: Jaroslav}
+      - {family-names: Svobodová, given-names: Radka}
+      - {family-names: Burley, given-names: Stephen K.}
+      - {family-names: Rose, given-names: Alexander S.}
+    journal: "PLOS Computational Biology"
+    year: 2020
+    volume: 16
+    issue: 10
+    start: e1008247
+    doi: 10.1371/journal.pcbi.1008247
+  - type: article
+    title: "The crystallographic information file (CIF): a new standard archive file for crystallography"
+    authors:
+      - {family-names: Hall, given-names: S. R.}
+      - {family-names: Allen, given-names: F. H.}
+      - {family-names: Brown, given-names: I. D.}
+    journal: "Acta Crystallographica Section A"
+    year: 1991
+    volume: 47
+    issue: 6
+    start: 655
+    end: 685
+    doi: 10.1107/S010876739101067X
+  - type: article
+    title: "The Computational Crystallography Toolbox: crystallographic algorithms in a reusable software framework"
+    authors:
+      - {family-names: Grosse-Kunstleve, given-names: Ralf W.}
+      - {family-names: Sauter, given-names: Nicholas K.}
+      - {family-names: Moriarty, given-names: Nigel W.}
+      - {family-names: Adams, given-names: Paul D.}
+    journal: "Journal of Applied Crystallography"
+    year: 2002
+    volume: 35
+    issue: 1
+    start: 126
+    end: 136
+    doi: 10.1107/S0021889801017824
+  - type: article
+    title: "GEMMI: A library for structural biology"
+    authors:
+      - {family-names: Wojdyr, given-names: Marcin}
+    journal: "Journal of Open Source Software"
+    year: 2022
+    volume: 7
+    issue: 73
+    start: 4200
+    doi: 10.21105/joss.04200
+  - type: article
+    title: "Homology-based hydrogen bond information improves crystallographic structures in the PDB"
+    authors:
+      - {family-names: van Beusekom, given-names: Bart}
+      - {family-names: Touw, given-names: Wouter G.}
+      - {family-names: Tatineni, given-names: Mahidhar}
+      - {family-names: Somani, given-names: Sandeep}
+      - {family-names: Rajagopal, given-names: Gunaretnam}
+      - {family-names: Luo, given-names: Jinquan}
+      - {family-names: Gilliland, given-names: Gary L.}
+      - {family-names: Perrakis, given-names: Anastassis}
+      - {family-names: Joosten, given-names: Robbie P.}
+    journal: "Protein Science"
+    year: 2018
+    volume: 27
+    issue: 3
+    start: 798
+    end: 808
+    doi: 10.1002/pro.3353
+  - type: standard
+    title: "PDBx/mmCIF data dictionary"
+    authors:
+      - name: "wwPDB"
+    url: "https://mmcif.wwpdb.org/dictionaries/ascii/mmcif_pdbx_v50.dic"
+  - type: generic
+    title: "Hybrid-36 format"
+    authors:
+      - name: "Computational Crystallography Initiative, Lawrence Berkeley National Laboratory"
+    url: "http://cci.lbl.gov/hybrid_36/"

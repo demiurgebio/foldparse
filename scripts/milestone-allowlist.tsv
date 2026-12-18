@@ -1,0 +1,5 @@
+# Hits of scripts/milestone-check.sh that are not a plan milestone.
+# file	a fixed string on the line	why it stays
+Makefile	milestone-check	the gate's own target
+Makefile	MILESTONE-CHECK	the gate's own banner
+.github/workflows/ci.yml	milestone-check	the gate's own script, run in CI

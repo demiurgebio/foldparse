@@ -1,0 +1,5 @@
+ATOM      1  N   GLY A   1       1.000   2.000   3.000  1.00 10.00           N
+ATOM      2  CA  GLY A   1         nan     nan     nan  0.00   nan           C
+ATOM      3  C   GLY A   1       2.000   2.500   3.000       15.00           C
+HETATM    4  O   HOH A10000      31.110  23.767   8.933       45.85           O
+END

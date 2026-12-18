@@ -1,0 +1,12 @@
+HEADER    SEED
+MODEL        1
+ATOM      1  N   GLY A   1       1.000   2.000   3.000  1.00 10.00           N  
+ATOM      2  CA  GLY A   1       2.000   2.500   3.000  1.00 11.00           C  
+TER       3      GLY A   1
+ENDMDL
+MODEL        2
+ATOM      1  N   GLY A   1       1.100   2.000   3.000  1.00 10.00           N  
+ATOM      2  CA  GLY A   1       2.100   2.500   3.000  1.00 11.00           C  
+TER       3      GLY A   1
+ENDMDL
+END

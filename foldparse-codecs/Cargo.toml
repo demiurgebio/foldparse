@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: BSD-3-Clause
+[package]
+name = "foldparse-codecs"
+description = "Decoders for the seven BinaryCIF column encodings (delta, run-length, integer packing, fixed-point, interval quantization, string array, byte array). no_std + alloc."
+version = "0.1.0"
+edition.workspace = true
+# Stable, the edition-2024 floor; `make msrv` builds the library on it.
+rust-version = "1.85"
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/foldparse-codecs"
+keywords = ["binarycif", "bcif", "codec", "mmcif", "structural-biology"]
+categories = ["parser-implementations", "encoding", "science::bioinformatics", "no-std"]
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+# The decode pipeline composes the MessagePack reader below the codec chain
+# (ByteArray is the last `encoding[]` entry and the first decode step). Internal,
+# zero-external-dep.
+foldparse-msgpack = { workspace = true }
+foldparse-model = { workspace = true }
+
+[dev-dependencies]
+# The chain integration tests build/decode MessagePack `EncodedData` end-to-end
+# (bytes -> Value -> descriptor parse -> decode). Same internal crate as above.
+foldparse-msgpack = { workspace = true }
+foldparse-model = { workspace = true }

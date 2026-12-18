@@ -1,0 +1,31 @@
+# foldParse verification-claims manifest — the SINGLE machine-readable source of
+# truth for what each BinaryCIF codec proves vs. tests. `scripts/claims-check.sh`
+# (run by `make check`) validates every row against the actual artifacts on disk
+# — a Lean `*_spec` theorem, a `#[kani::proof]` harness, a source module — and
+# regenerates the claim table embedded in README.md from it. A "proved" claim for
+# a codec with no spec, or a `planned` codec that has grown source, or a headline
+# that drifts from this file, FAILS the gate.
+#
+# lean_key  — the Lean full-domain claim (Aeneas->Lean, axiom-gated). One of:
+#   decode+roundtrip | expand-core | encode-roundtrip | int-guard | none | planned
+#   Anything but none/planned REQUIRES spec_file to exist and carry a gated spec.
+# kani_key  — bounded Kani claim: yes (proofs/<codec>.rs must exist) | planned.
+# spec_file — the Lean spec under lean/Foldparse/, or none.
+# src_module— the codec source under foldparse-codecs/src/codecs/, or none
+#             (none => the module must NOT exist yet; guards a "planned" claim).
+# lean_display — the human cell rendered into the README table (nuance lives here).
+#
+# theorems   — comma-separated Lean theorem name(s) that carry the `#print axioms`
+#             gate and BACK this row's claim, or none. Each is verified to exist
+#             AND to be axiom-gated; a claim can no longer name a file and imply
+#             a theorem it does not have.
+#
+# codec<TAB>lean_key<TAB>kani_key<TAB>spec_file<TAB>src_module<TAB>lean_display<TAB>theorems
+delta	decode+roundtrip	yes	DeltaSpec.lean	delta.rs	decode + roundtrip, full-domain	accumulate_i32_decode_spec,delta_roundtrip_spec
+run_length	expand-core	yes	RunLengthSpec.lean	run_length.rs	expansion core (Σcount length), full-domain	expand_runs_length_spec
+integer_packing	encode-roundtrip	yes	IntegerPackingSpec.lean	integer_packing.rs	encoder's i32 stream core roundtrip vs the sentinel decode spec, full-domain (public `encode` is tested-tier, decode Kani-tier)	encode_stream_roundtrip_spec
+fixed_point	int-guard	yes	FixedPointSpec.lean	fixed_point.rs	integer overflow guard, full-domain (float decode is tested-tier)	checked_scale_i32_spec
+interval_quantization	none	yes	none	interval_quantization.rs	— (float; tested-tier only)	none
+string_array	none	yes	none	string_array.rs	— (string/UTF-8; tested-tier only)	none
+byte_array	none	yes	none	byte_array.rs	— (reinterpret; tested-tier only)	none
+hybrid_36	none	yes	none	hybrid_36.rs	— (Kani round-trip + no-panic)	none

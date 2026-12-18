@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: BSD-3-Clause
+[package]
+name = "foldparse-binarycif"
+description = "Read BinaryCIF (.bcif) structure files from the RCSB PDB and AlphaFold DB into a columnar AtomArray, decoding columns lazily. no_std + alloc."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords = ["binarycif", "bcif", "mmcif", "structural-biology", "protein"]
+categories = ["parser-implementations", "science::bioinformatics", "no-std"]
+readme = "README.md"
+# Reads the fixtures in the workspace's tests/data, which the package does not carry.
+exclude = ["tests/adversarial.rs"]
+
+[lints]
+workspace = true
+
+[dependencies]
+# The reader sits above the MessagePack reader (the container is a msgpack object
+# tree) and the codec layer (each column's EncodedData decodes via the chain), and
+# populates the shared SoA model below it (the bytes->AtomArray bridge lives here).
+foldparse-msgpack = { workspace = true }
+foldparse-codecs = { workspace = true }
+foldparse-model = { workspace = true }
+
+[dev-dependencies]
+# Integration tests build hand-crafted msgpack for the structural-error paths and
+# match against the codec Column / the model AtomArray; same internal crates.
+foldparse-msgpack = { workspace = true }
+foldparse-codecs = { workspace = true }
+foldparse-model = { workspace = true }

@@ -1,0 +1,5 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-3-Clause
+# Installed by `make hooks`. Before a commit: the fast lint gates over the working tree.
+set -eu
+exec make --no-print-directory lint-fast

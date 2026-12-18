@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# foldparse-mmcif — clean-room CIF 1.1 / DDL2 mmCIF *text* parser, populating the
+# shared `foldparse-model` AtomArray (the text analogue of `foldparse-binarycif`).
+# `no_std + alloc`, zero external runtime deps. TESTED tier (text/strings/heap →
+# no Lean); Kani applies only to the integer limit math.
+[package]
+name = "foldparse-mmcif"
+description = "Parse and write PDBx/mmCIF macromolecular structure files (wwPDB, RCSB PDB) as a columnar AtomArray. no_std + alloc."
+keywords = ["mmcif", "pdbx", "cif", "protein", "structural-biology"]
+categories = ["parser-implementations", "science::bioinformatics", "no-std"]
+readme = "README.md"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+foldparse-model = { workspace = true }
+
+# Dev-only: the text-vs-binary AtomArray differential (examples/text_vs_binary.rs)
+# decodes the same structure via the BinaryCIF path and asserts the models match.
+# Not a runtime dep — never in the published crate or the SBOM.
+[dev-dependencies]
+foldparse-binarycif = { workspace = true }
+# Cross-format profiling harness (examples/profile_read.rs) reads the same
+# structures via all three foldParse readers; dev-only, off the product path.
+foldparse-pdb = { workspace = true }
+
+[lints]
+workspace = true

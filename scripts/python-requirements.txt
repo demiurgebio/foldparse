@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# The Python binding's build and test environment, every package and dependency at an exact
+# version: maturin, which builds the extension and the wheel, and the newest biotite the
+# `biotite` extra allows with the closure it pulls in. scripts/build-python.sh installs it
+# into .venv-build, CI's python job into its venv, and build-wheel-manylinux.sh takes maturin's
+# line. The venvs that install a built wheel (scripts/check-dist.sh, build-python-dist.sh,
+# test-biotite.sh with its own biotite) and CI's fuzz-seed venv use it as a constraints file.
+# Versions only: the 13 packages hold about 360 wheels between them.
+#
+# To bump, resolve maturin and biotite in a clean CPython 3.12 venv, copy what it installed
+# here, and run `make python`, `make python-biotite` and `make python-dist`.
+maturin==1.16.0
+biotite==2.0.0
+biotraj==1.2.2
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.21
+msgpack==1.2.4
+networkx==3.7
+numpy==2.5.5
+packaging==26.4
+requests==2.34.2
+scipy==1.18.1
+urllib3==2.8.0

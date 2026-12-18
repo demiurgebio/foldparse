@@ -1,0 +1,395 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# CI for foldParse. The `test` job runs on a push to main, a pull request, a
+# workflow_dispatch and a published release; every other job (supply-chain,
+# differentials, python, wheel, proofs, fuzz) runs only on a workflow_dispatch and a
+# published release. The lint gates are lint.yml's; the proofs job runs proofs.yml.
+# The everyday gate is `make check`, run locally. The Aeneas->Lean
+# leg stays local (`make verify-lean`) — Charon/Aeneas
+# are pinned by commit, but building them plus Mathlib on a clean runner is impractical.
+# The fuzz job here is a bounded SMOKE (30s/target); the deeper nightly campaign
+# and the coverage report live in fuzz-nightly.yml (never run on a release, so
+# no cache can ever influence a publishing run).
+#
+# Hardened: minimal permissions, every action pinned to a full commit SHA, a
+# step-security/harden-runner egress monitor on every job, checkout with
+# credentials not persisted. Audited with `zizmor --pedantic`. No untrusted
+# context is interpolated into a run block. The differentials job reaches the
+# public RCSB endpoints (files/models.rcsb.org), pdb-redo.eu and PyPI (gemmi
+# oracle) under egress: audit.
+#
+# Each job's timeout-minutes is at least three times its time on a 4-CPU runner, so a
+# stalled step fails the job well before GitHub's six hours.
+---
+name: ci
+
+on:
+  workflow_dispatch:
+    inputs:
+      fuzz_seconds:
+        description: Seconds per target for the bounded fuzz smoke (at most 100 fit the job's limit)
+        default: "30"
+  release:
+    types: [published]
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test · no_std · msrv · deny
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411  # v2.19.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned toolchain (rust-toolchain.toml)
+        run: |
+          rustup show
+          rustc --version
+
+      - name: Conformance test in sync with vendored msgpack suite
+        run: scripts/gen-msgpack-suite-test.sh --check
+
+      - name: Verification claims match proof artifacts (honesty gate)
+        run: |
+          sh scripts/claims-check-selftest.sh
+          scripts/claims-check.sh --check
+
+      - name: Workspace invariants (every member has no_std + the no-panic floor)
+        run: scripts/workspace-invariants.sh
+
+      - name: Every fuzz target and Kani proof in its gate
+        run: |
+          sh scripts/fuzz-kani-check-selftest.sh
+          sh scripts/fuzz-kani-check.sh
+
+      - name: No plan M-number in the tree
+        run: |
+          sh scripts/milestone-check-selftest.sh
+          sh scripts/milestone-check.sh
+
+      - name: No dead or orphaned Markdown
+        run: |
+          sh scripts/doc-check-selftest.sh
+          sh scripts/doc-check.sh
+
+      - name: Test (lib + doctests)
+        run: cargo test --workspace
+
+      # The PyO3 binding crate has a real dependency tree and is workspace-excluded,
+      # so the root `cargo deny` never sees it. Its own deny.toml keeps that tree
+      # permissive and advisory-clean.
+      - name: cargo-deny on the excluded python crate
+        run: |
+          cargo install --locked cargo-deny --version 0.20.2
+          make python-deny
+
+      - name: cargo-deny and the zero-dependency SBOM gate on the workspace
+        run: |
+          make deny
+          make sbom-check
+
+      - name: Check the workspace-excluded python crate
+        run: cargo check --manifest-path foldparse-python/Cargo.toml --all-targets
+
+      - name: Build no_std (thumbv7em-none-eabi — proves the whole core is core+alloc only)
+        run: |
+          rustup target add thumbv7em-none-eabi
+          cargo build --workspace --target thumbv7em-none-eabi
+
+      # `make msrv`: each published library on the stable rustc its manifest
+      # states. The versions are read from them.
+      - name: MSRV build (each published library on its stated rust-version)
+        run: |
+          scripts/msrv.sh --toolchain | xargs -n1 rustup toolchain install --profile minimal
+          scripts/msrv.sh
+
+  supply-chain:
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    name: cargo-deny · zero-dep SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411  # v2.19.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install cargo-deny
+        run: cargo install --locked cargo-deny --version 0.20.2
+
+      - name: cargo-deny (advisories + licenses + bans + sources)
+        run: cargo deny check
+
+      - name: Zero-external-dependency SBOM gate
+        run: scripts/sbom.sh --check
+
+  differentials:
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    name: repro ledger · structure differentials
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411  # v2.19.4
+        with:
+          # audit (not block): the fetch scripts reach files/models.rcsb.org and
+          # pdb-redo.eu for public corpora, and pip reaches PyPI for the gemmi oracle.
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned toolchain (rust-toolchain.toml)
+        run: |
+          rustup show
+          rustc --version
+
+      - name: Set up the out-of-process oracle (gemmi)
+        # A .venv-oracle venv, which the Makefile's ORACLE_PY auto-detects (else it
+        # falls back to system python3); gemmi by version and wheel hash.
+        run: |
+          python3 -m venv .venv-oracle
+          .venv-oracle/bin/pip install --quiet --disable-pip-version-check \
+            -r scripts/gemmi-requirements.txt
+
+      - name: Fetch the real-data corpora from RCSB and PDB-REDO (public data)
+        run: |
+          scripts/fetch-corpus.sh
+          scripts/fetch-pdb-sample.sh
+          scripts/fetch-pdb-redo-sample.sh
+          scripts/fetch-mmcif-sample.sh
+          scripts/fetch-mmcif-sample.sh --ledger
+
+      # The fetch scripts tolerate every failure and `mkdir -p` their output dirs, so
+      # a rate-limited RCSB left the consumers reading an EMPTY-but-present directory
+      # — the "corpus absent" branch never fired and the differential steps ran over
+      # zero files, green. Assert the corpora are non-empty before claiming anything.
+      - name: Assert the corpora are non-empty
+        run: |
+          fail=0
+          for d in bcif pdb pdb-redo mmcif mmcif-ledger; do
+            d=tests/data/$d
+            n=$(find "$d" -type f 2>/dev/null | wc -l)
+            echo "  $d: $n files"
+            [ "$n" -gt 0 ] || {
+              echo "    EMPTY — differentials would pass having compared nothing"
+              fail=1
+            }
+          done
+          exit $fail
+
+      # The corpus tests return early when the corpus is absent; with the variable
+      # set they panic instead, so a green run means they ran.
+      - name: Corpus tests (an absent corpus is a failure)
+        env:
+          FOLDPARSE_REQUIRE_CORPUS: "1"
+        run: cargo test --workspace
+
+      # GUARD= disables the mem-guard wrapper: its systemd/ulimit ceiling exists to
+      # protect the shared workstation from a runaway, not a disposable CI runner
+      # (and ulimit -v can break rustc's virtual reservations).
+      - name: Reproducibility ledger (f64 content fingerprint vs the committed golden)
+        run: make repro GUARD=
+
+      - name: Structure differentials (PDB vs BinaryCIF; PDB writer round-trip)
+        run: |
+          make pdb-differential GUARD=
+          make pdb-roundtrip GUARD=
+
+      - name: PDB oracle — foldParse legacy-PDB reader vs gemmi
+        run: make pdb-oracle GUARD=
+
+      - name: mmCIF oracle — foldParse mmCIF text reader vs gemmi
+        run: make mmcif-oracle GUARD=
+
+  python:
+    name: python · maturin build + smoke suite (corpus required)
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411  # v2.19.4
+        with:
+          # audit: pip reaches PyPI for maturin + biotite; the corpus fetch reaches
+          # the public RCSB ModelServer.
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned toolchain (rust-toolchain.toml)
+        run: rustup show
+
+      - name: Set up Python and build tooling
+        run: |
+          python3 -m venv .venv-ci
+          .venv-ci/bin/pip install --quiet --disable-pip-version-check \
+            -r scripts/python-requirements.txt
+
+      # Lint the crate that `--workspace` never sees.
+      - name: Format + clippy (foldparse-python)
+        run: |
+          cargo fmt --manifest-path foldparse-python/Cargo.toml --check
+          cargo clippy --manifest-path foldparse-python/Cargo.toml --all-targets -- -D warnings
+
+      - name: Build and install the extension module
+        run: |
+          . .venv-ci/bin/activate
+          maturin develop --manifest-path foldparse-python/Cargo.toml --release --locked
+
+      # The smoke scripts degrade to an import-only check when the gitignored corpus is
+      # absent. That is fine locally and dishonest here, so fetch the corpus and set
+      # FOLDPARSE_REQUIRE_CORPUS=1 — a skip becomes a hard failure, and a green run means
+      # the substantive checks actually ran.
+      - name: Fetch the real-data corpus
+        run: |
+          scripts/fetch-corpus.sh
+          scripts/fetch-mmcif-sample.sh 4hhb 1igt
+
+      - name: Smoke suite (skips are failures here)
+        env:
+          FOLDPARSE_REQUIRE_CORPUS: "1"
+        run: |
+          . .venv-ci/bin/activate
+          fail=0
+          for t in foldparse-python/tests/smoke*.py foldparse-python/tests/reproducibility.py; do
+            echo "-- $t --"
+            python "$t" || fail=1
+          done
+          exit $fail
+
+      # The step above ran the newest biotite the extra allows; this runs its floor.
+      - name: Smoke suite under the lowest biotite the extra allows
+        env:
+          FOLDPARSE_REQUIRE_CORPUS: "1"
+          PYTHON: python3
+        run: make python-biotite
+
+  # The wheel and the sdist. The wheel is built in the manylinux2014 image, pinned by
+  # digest, so its tag is manylinux2014 and not the runner's glibc. This job builds,
+  # installs the wheel clean and keeps both as an artifact; it uploads to no index. The
+  # image is run directly, not as a job container: the node-based actions cannot run on
+  # its old glibc.
+  wheel:
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    name: wheel · manylinux2014 build + sdist
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411  # v2.19.4
+        with:
+          # audit: the container reaches static.rust-lang.org, crates.io and PyPI.
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Build the wheel and the sdist in manylinux2014
+        run: |
+          image=quay.io/pypa/manylinux2014_x86_64@sha256:8519110f0fe4b92533ca2a75f9207491ca15cca74a26937de3e21897d9f5f7ab
+          docker run --rm -v "$PWD":/io -w /io "$image" \
+            sh scripts/build-wheel-manylinux.sh /io/dist
+          ls -l dist
+
+      - name: The wheel installs clean and the sdist skips what it lacks
+        run: sh scripts/check-dist.sh dist
+
+      - name: Keep the wheel and the sdist
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: dist
+          path: dist/*
+          if-no-files-found: error
+
+  # The PyPI publish job goes here, after `wheel` and `proofs`, and runs on a published
+  # release only (the condition above also passes a manual dispatch):
+  #   needs: [wheel, proofs]
+  #   if: github.event_name == 'release' && github.event.action == 'published'
+
+  proofs:
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    uses: ./.github/workflows/proofs.yml
+
+  fuzz:
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    name: fuzz · bounded no-panic smoke (all targets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411  # v2.19.4
+        with:
+          # audit: cargo installs cargo-fuzz from crates.io; the seed step reaches
+          # the public RCSB ModelServer (models.rcsb.org) for real bcif seeds.
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned nightly, cargo-fuzz and rustfilt (Makefile pins)
+        run: make fuzz-tools
+
+      - name: Build all fuzz targets
+        run: make fuzz-build
+
+      # Seed the corpus so the smoke reaches deep paths — an unseeded run mutates
+      # from nothing and never forms a valid EncodedData descriptor. Best-effort
+      # (make fuzz-seed never fails the build); msgpack lets fuzz-seeds.py build
+      # the network-free float bootstraps even if the RCSB fetch is unavailable. The
+      # runner's python3 refuses a pip install (PEP 668), so msgpack goes in a venv, and
+      # the step fails if fuzz-seeds.py wrote no bcif_decode seeds.
+      - name: Seed the fuzz corpus (real bcif + float bootstraps)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/seed-venv"
+          "$RUNNER_TEMP/seed-venv/bin/pip" install --quiet --disable-pip-version-check \
+            -c scripts/python-requirements.txt msgpack
+          PATH="$RUNNER_TEMP/seed-venv/bin:$PATH" make fuzz-seed
+          test -n "$(ls -A foldparse-codecs/fuzz/corpus/bcif_decode)"
+
+      # A crash / panic / OOB / leak on any target fails the job (make fuzz uses
+      # `|| exit 1`).
+      - name: Bounded fuzz smoke across every target
+        run: make fuzz
+        env:
+          FUZZ_TIME: ${{ github.event.inputs.fuzz_seconds || '30' }}
+
+      # Preserve any crash reproducer libfuzzer wrote so the failure is
+      # reproducible off-runner (cargo fuzz tmin / run <target> <artifact>).
+      - name: Upload crash reproducers
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: fuzz-artifacts
+          path: foldparse-codecs/fuzz/artifacts/**
+          if-no-files-found: ignore

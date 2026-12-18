@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# Pinned to Kani 0.67.0's toolchain (nightly-2025-11-21 = rustc 1.93-nightly) so
+# the build, lints, tests, and the no_std cross-build all run on the exact rustc
+# the Kani proofs verify against — the toolchain is never ahead of the verifier.
+# Bump in lockstep with the Kani version (and the workspace rust-version in
+# Cargo.toml; the 1.85 of msgpack, model and codecs is separate, see there).
+#
+# `rust-std` is included so `cargo build --target thumbv7em-none-eabi` (the
+# `make nostd` gate) can pull the prebuilt core/alloc for the bare-metal target.
+# `rust-src` holds the standard library's lock, from which the wheel's third-party
+# notices name the crates std links (scripts/third-party-notices.sh).
+[toolchain]
+channel = "nightly-2025-11-21"
+components = ["rustfmt", "clippy", "rust-std", "rust-src"]
+targets = ["thumbv7em-none-eabi"]

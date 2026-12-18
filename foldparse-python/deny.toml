@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# cargo-deny policy for foldparse-python — an FFI crate that cannot be zero-dep
+# (PyO3). The discipline shifts from "no dependencies" to "vetted,
+# permissive, advisory-clean": every crate in the tree must carry a permissive
+# license (no copyleft) and be free of known advisories. Run explicitly (the
+# crate is workspace-excluded, so the root gate does not see it):
+#   cargo deny --manifest-path foldparse-python/Cargo.toml check
+[graph]
+all-features = true
+no-default-features = false
+
+[advisories]
+version = 2
+# cargo-deny v2 implies `deny` for vulnerability / unmaintained / unsound / yanked.
+db-urls = ["https://github.com/rustsec/advisory-db"]
+ignore = []
+
+[licenses]
+version = 2
+# Same permissive ceiling as the core (deny.toml at the root). PyO3 and its tree are
+# Apache-2.0 / MIT. No copyleft ever enters the product graph.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    # The std-family permissive variant (target-lexicon and friends in the PyO3 tree).
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.9
+unused-allowed-license = "allow"
+
+[bans]
+# Unlike the core (multiple-versions = "deny"), the PyO3 tree legitimately carries
+# duplicate transitive versions we do not control — warn, do not fail. Wildcards
+# are still forbidden (every dep is a pinned version).
+multiple-versions = "warn"
+wildcards = "deny"
+# The package makes its numpy arrays from bytes the module hands over: no numpy binding
+# (and its ndarray tree) is linked.
+deny = [{ crate = "numpy", reason = "the package builds its arrays with numpy.frombuffer" }]
+skip = []
+skip-tree = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

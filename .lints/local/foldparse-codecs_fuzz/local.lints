@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# Kani harnesses build under cfg(kani); the fuzz hooks under cfg(fuzzing).
+rust.unexpected_cfgs = { level = "deny", check-cfg = ['cfg(kani)', 'cfg(fuzzing)'] }
+# Format and codec names (BinaryCIF, IntegerPacking, mmCIF) are prose nouns, not identifiers.
+clippy.doc_markdown = "allow"

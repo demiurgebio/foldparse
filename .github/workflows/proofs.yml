@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# The proofs: every Kani harness, and the Lean axiom-gate coverage. Started by hand, weekly,
+# and by ci.yml on a published release, where the publish job is to need it. There is no
+# unsafe code and no constant-time code, so no Miri or checkct job.
+#
+# Hardened and time-limited as ci.yml is. The limit is on this job: ci.yml's proofs job,
+# which calls this workflow, cannot carry one.
+---
+name: proofs
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  schedule:
+    - cron: "0 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proofs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  kani:
+    name: proofs · Kani harnesses + Lean axiom-gate coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411  # v2.19.4
+        with:
+          # audit: cargo installs kani-verifier from crates.io; `cargo kani setup`
+          # fetches the pinned CBMC/kani binaries.
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned toolchain (rust-toolchain.toml)
+        run: rustup show
+
+      # Version-pinned in lockstep with rust-toolchain.toml — Kani and its nightly
+      # move together, so an unpinned install would silently change what "proved"
+      # means.
+      - name: Install Kani 0.67.0
+        run: |
+          cargo install --locked kani-verifier --version 0.67.0
+          cargo kani setup
+
+      # The soundness gate: every `*_spec` must carry a `#print axioms` check pinning
+      # the axiom basis. Pure shell, so it runs here even though the full Lean build
+      # does not (see below).
+      - name: Lean axiom-gate coverage
+        run: scripts/lean-gate-coverage.sh
+
+      # The claims manifest binds each row to a NAMED theorem; this re-checks that
+      # binding alongside the proofs it describes.
+      - name: Verification claims match artifacts
+        run: scripts/claims-check.sh --check
+
+      # The real thing: run every Kani harness.
+      - name: Kani proofs (all harnesses)
+        run: make kani
+
+      # NOT run here, deliberately, and stated so the gap is not mistaken for coverage:
+      #   * `lake build Foldparse` — the Lean proofs need a Mathlib toolchain whose
+      #     build time is impractical without a shared cache.
+      #   * `scripts/funs-freshness.sh` — it re-extracts the Aeneas model and diffs it
+      #     against the committed `Funs.lean`. Charon/Aeneas are now pinned by commit in
+      #     scripts/aeneas-extract.sh (so the translation TCB is recorded and a drifted
+      #     toolchain warns), but building them on a clean runner is impractical, so
+      #     model-vs-source correspondence is still enforced locally via
+      #     `make verify-lean`.
+      - name: Note the uncovered tier
+        run: |
+          echo "Kani harnesses: verified above."
+          echo "Lean proofs (lake build) and Funs.lean freshness are NOT verified in CI —"
+          echo "they require a Mathlib toolchain and a pinned Charon/Aeneas."
+          echo "Run 'make verify-lean' locally."

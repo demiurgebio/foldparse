@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-3-Clause
+# Installed by `make hooks`. Before a push: every lint gate, the clippy matrix over the fuzz
+# workspace included, over the working tree. CI runs the same gates.
+set -eu
+exec make --no-print-directory lint

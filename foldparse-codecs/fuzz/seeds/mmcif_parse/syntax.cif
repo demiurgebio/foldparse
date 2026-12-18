@@ -1,0 +1,17 @@
+data_SYNTAX
+_struct.title
+;A multi-line text field
+with a second line
+;
+_struct.pdbx_descriptor 'quoted value with spaces'
+_exptl.method "double quoted"
+_cell.length_a 10.5
+_cell.length_b ?
+_cell.length_c .
+loop_
+_struct_asym.id
+_struct_asym.entity_id
+A 1
+B 2
+data_SECOND
+_entry.id SECOND

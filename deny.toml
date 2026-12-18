@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# cargo-deny config — workspace-wide supply-chain + license policy.
+# Schema v2 (cargo-deny >= 0.14). Run via `make deny` or `cargo deny check`.
+#
+# The published runtime crates have no external deps by design; this is the gate
+# that keeps it that way. The license allowlist is permissive-only,
+# matching DESIGN.md §"Licensing and provenance": copyleft / no-license sources are
+# out-of-process oracles, NEVER dependencies. The PyO3 wheel graph
+# (foldparse-python) is audited separately.
+
+[graph]
+# Feature resolution for the scan: default features only, all crates. Platform
+# breadth comes from the (unset) `targets` key — cargo-deny defaults to every
+# platform, so the advisory/license scan is not limited to the host triple.
+all-features = false
+no-default-features = false
+
+[advisories]
+version = 2
+# Default RustSec advisory DB. cargo-deny v2 implies `deny` for vulnerability,
+# unmaintained, unsound, and yanked. Any suppression goes in `ignore` below with
+# an explicit reason and a tracking note — no bare suppressions.
+db-urls = ["https://github.com/rustsec/advisory-db"]
+ignore = []
+
+[licenses]
+version = 2
+# Permissive allowlist ONLY (DESIGN.md §"Licensing and provenance"). Add a license here only after
+# a deliberate licence review — a copyleft / no-license entry is a project-policy
+# violation, not a convenience. This list is the *ceiling* of what may enter the
+# product graph, not a description of what is in it.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.9
+# The allowlist is a ceiling (above), so an allowed-but-unused license is expected.
+unused-allowed-license = "allow"
+
+[bans]
+# Empty by design. Add a `deny = [{ name = "…" }]` entry only when a specific
+# crate is intentionally banned (license-incompatible, supply-chain concern,
+# duplicate impl). `multiple-versions = "deny"` keeps the minimal tree honest.
+multiple-versions = "deny"
+wildcards = "deny"
+deny = []
+skip = []
+skip-tree = []
+
+[sources]
+# Only crates.io. No git-source deps.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

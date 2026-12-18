@@ -1,0 +1,46 @@
+# Files that may name another parser, with the reason. PATH<TAB>REASON; PATH is a file or a directory ending in /.
+# Exempts the other-parsers set only, never the private one.
+# Differential-test oracles: the harness that runs another reader out of process, the test that
+# reads its output, and the report of what it found. A name here is the oracle, never a defect.
+Makefile	differential-test oracle: the differential and pdb-oracle targets name the oracle each runs; the python-biotite leg names the interop library
+.github/workflows/ci.yml	differential-test oracle: installs the oracles (gemmi, biotite) that the differential and interop jobs run
+scripts/oracle-decode.py	differential-test oracle: drives the reference decoder
+scripts/m2-oracle-dump.py	differential-test oracle: drives the reference decoder over the archive sweep
+scripts/oracle-requirements.txt	differential-test oracle: the reference decoder's pinned Python dependencies
+scripts/gemmi-requirements.txt	differential-test oracle: the pinned PDB and mmCIF oracle
+scripts/gemmi-oracle.py	differential-test oracle: the out-of-process legacy-PDB oracle (make pdb-oracle)
+scripts/gemmi-mmcif-oracle.py	differential-test oracle: the out-of-process mmCIF oracle (make mmcif-oracle)
+tests/data/pdb-oracle/README.md	differential-test oracle: the record of the make pdb-oracle run the README quotes, naming the oracle's version
+tests/data/mmcif-oracle/README.md	differential-test oracle: the record of the make mmcif-oracle run the README quotes, naming the oracle's version
+foldparse-codecs/tests/differential.rs	differential-test oracle: the codec differential against the reference decoder
+foldparse-codecs/tests/real_bcif.rs	differential-test oracle: ground-truth values taken from the reference decoder's output
+foldparse-binarycif/tests/real_bcif.rs	differential-test oracle: ground-truth values taken from the reference decoder's output
+foldparse-binarycif/examples/m2_sweep.rs	differential-test oracle: the archive sweep against the reference decoder
+foldparse-pdb/examples/pdb_dump.rs	differential-test oracle: dumps foldParse's view for the out-of-process PDB oracle
+foldparse-mmcif/examples/mmcif_dump.rs	differential-test oracle: dumps foldParse's view for the out-of-process mmCIF oracle
+tests/data/README.md	differential-test oracle: documents the corpus and the reference decoder the differential runs
+DESIGN.md	differential-test oracle: the table of oracles each surface is tested against
+# Licence notices and provenance of vendored files.
+reference/MANIFEST.md	licence and provenance: what is vendored, from where, under which licence, and which sources are behaviour oracles only
+REFERENCES.cff	citation: the BinaryCIF and gemmi papers' titles name the oracles' libraries
+# Interop: the Python package returns biotite AtomArray objects and has an AtomWorks adapter, so
+# its code, tests and integration docs must name the library whose types they return. Statements
+# of another library's defects are still not allowed here.
+foldparse-python/	interop: the Python package returns biotite AtomArray and CIFBlock objects; its code, tests and packaging name biotite
+scripts/build-python.sh	interop: installs the biotite version the Python package is tested against
+scripts/check-dist.sh	interop: installs the biotite extra the package's smoke scripts import, to run them from the sdist
+scripts/python-requirements.txt	interop: pins the biotite version the Python package is tested against, with its dependencies
+scripts/test-biotite.sh	interop: runs the Python tests under the biotite versions the extra allows
+.gitignore	interop: ignores the venvs scripts/test-biotite.sh makes, one per biotite version
+INTEGRATION.md	interop: the Python integration guide; it documents the biotite types the package returns
+README.md	interop: its Python line names the biotite type read_bcif returns
+# The built wheel and source distribution of foldparse-python (PTC_ARCHIVES): the files a build
+# writes rather than copies. Their sources are covered above; these are the same text.
+@foldparse/	interop: the wheel's modules, built from foldparse-python/python/foldparse/
+@python/foldparse/	interop: the sdist's copy of the package modules
+@pyproject.toml	interop: the sdist's copy of foldparse-python/pyproject.toml, which names biotite as the optional extra
+@README.md	interop: the sdist's copy of foldparse-python/README.md, the package's long description
+@PKG-INFO	interop: the sdist's metadata, which embeds the package README
+@*.dist-info/METADATA	interop: the wheel's metadata, which embeds the package README
+# This file: its paths and reasons name the oracles and the interop library above.
+scripts/public-text-allowlist.tsv	the allowlist itself: its paths and reasons name the files above

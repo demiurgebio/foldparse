@@ -1,0 +1,86 @@
+# libFuzzer dictionary for the BinaryCIF EncodedData descriptor grammar.
+#
+# The real .bcif corpus only exercises {ByteArray, IntegerPacking, StringArray,
+# Delta, RunLength}; FixedPoint and IntervalQuantization appear nowhere in it, so
+# the coverage-guided mutator cannot reach them by mutating real seeds alone.
+# These tokens give it the vocabulary to synthesize and repair those chains
+# (`cargo fuzz run bcif_decode -- -dict=bcif.dict`).
+
+# Descriptor envelope + per-step fields
+"encoding"
+"data"
+"kind"
+"type"
+
+# Codec kind names
+"ByteArray"
+"FixedPoint"
+"IntervalQuantization"
+"RunLength"
+"Delta"
+"IntegerPacking"
+"StringArray"
+
+# Codec parameter fields
+"srcType"
+"srcSize"
+"byteCount"
+"isUnsigned"
+"origin"
+"factor"
+"min"
+"max"
+"numSteps"
+"stringData"
+"offsets"
+"offsetEncoding"
+"dataEncoding"
+
+# ── msgpack-FRAMED forms of every key/kind above. The bare tokens (kept for the
+# text mmcif_parse/pdb_parse targets that share this dict) are inert on the bcif
+# byte path: every msgpack map key is a fixstr with a 0xa0|len prefix, so a bare
+# "kind" inserted mid-stream is not a valid key. These carry the prefix so a
+# libFuzzer insertion forms a real map key and actually repairs a descriptor.
+# fixstr length byte = 0xa0 | byte_length_of_string.
+"\xa8encoding"
+"\xa4data"
+"\xa4kind"
+"\xa4type"
+"\xa7srcType"
+"\xa7srcSize"
+"\xa9byteCount"
+"\xaaisUnsigned"
+"\xa6origin"
+"\xa6factor"
+"\xa3min"
+"\xa3max"
+"\xa8numSteps"
+"\xaastringData"
+"\xa7offsets"
+"\xaeoffsetEncoding"
+"\xacdataEncoding"
+# framed codec kind names (kind values are also fixstr)
+"\xa5Delta"
+"\xa9RunLength"
+"\xa9ByteArray"
+"\xabStringArray"
+"\xaeIntegerPacking"
+"\xaaFixedPoint"
+"\xb4IntervalQuantization"
+# srcType / type tag values (positive fixint) and msgpack scalar/container markers
+"\x03"
+"\x20"
+"\x21"
+"\x01"
+"\x02"
+"\xcb"
+"\xca"
+"\xc4"
+"\x80"
+"\x81"
+"\x82"
+"\x91"
+"\x92"
+"\xc2"
+"\xc3"
+"\xc0"

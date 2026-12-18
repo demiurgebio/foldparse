@@ -1,0 +1,8 @@
+data_BRACKETS
+_x.remove_ccds          []
+_x.undesired_res_names  [
+loop_
+_y.a
+_y.b
+[ ]x
+"[]" '$a'

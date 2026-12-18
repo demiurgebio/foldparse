@@ -1,0 +1,10 @@
+# STOCKHOLM 1.0
+#=GF ID SEED
+#=GS seq1/1-12 AC P00001
+seq1/1-12   MKTAYIAKQR
+seq2/1-11   MKT-YIAKQR
+
+seq1/1-12   GG
+seq2/1-11   G.
+#=GC SS_cons ...HHHH.....
+//

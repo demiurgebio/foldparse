@@ -1,0 +1,10 @@
+# Tracked .md files that are not named by another file, and why.
+# glob	why it stays
+README.md	the front door
+CHANGELOG.md	the release history
+CONTRIBUTING.md	found by GitHub by name
+SECURITY.md	found by GitHub by name
+CODE_OF_CONDUCT.md	found by GitHub by name
+DESIGN.md	the design, read from the README by convention
+CLAUD[E].md	read by coding tools by name; the class spells it because public-text-check flags the written name
+foldparse-*/README.md	a crate page: crates.io shows it

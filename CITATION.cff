@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use foldParse in your work, please cite it as below."
+title: "foldParse"
+type: software
+license: BSD-3-Clause
+repository-code: "https://github.com/demiurgebio/foldparse"
+authors:
+  - family-names: Esler
+    given-names: Mark
+    affiliation: Demiurge
+    website: "https://markesler.com"
+  - family-names: Esler
+    given-names: Morgan
+    alias: Elsie
+    affiliation: Demiurge
+    website: "https://elsie.phd"
+    orcid: "https://orcid.org/0000-0002-5570-385X"
+  - family-names: Kapp
+    given-names: Delta
+    affiliation: Demiurge
+    website: "https://deltak.app"
+contact:
+  - name: Demiurge
+    email: contact@demiurge.dev
+    website: "https://demiurge.dev"
