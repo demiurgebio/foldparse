@@ -4,7 +4,7 @@
 # public repository is in the files that would ship.
 #
 # Scanned: every `git ls-files` path, plus what `cargo package --list` names for
-# the six publishable crates (so an untracked file
+# the seven publishable crates (so an untracked file
 # inside a packaged directory is caught too). Binary files are skipped.
 #
 # PATTERNS is untracked and holds the words themselves, so this script and the
@@ -43,7 +43,7 @@ patterns=$1
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 allow=${2:-scripts/public-text-allowlist.tsv}
-crates=${PTC_CRATES-foldparse-msgpack foldparse-model foldparse-codecs foldparse-binarycif foldparse-mmcif foldparse-pdb}
+crates=${PTC_CRATES-foldparse-msgpack foldparse-model foldparse-codecs foldparse-binarycif foldparse-mmcif foldparse-pdb foldparse}
 
 [ -f "$patterns" ] || {
   echo "public-text-check: no pattern file at $patterns" >&2

@@ -17,6 +17,7 @@ members = [
     "foldparse-binarycif",
     "foldparse-mmcif",
     "foldparse-pdb",
+    "foldparse",
     "foldparse-msa",
 ]
 # Per-crate cargo-fuzz crates pin a floating nightly and a fuzzing profile; each
@@ -54,6 +55,7 @@ foldparse-msgpack = { version = "0.1.0", path = "foldparse-msgpack" }
 foldparse-codecs = { version = "0.1.0", path = "foldparse-codecs" }
 foldparse-model = { version = "0.1.0", path = "foldparse-model" }
 foldparse-binarycif = { version = "0.1.0", path = "foldparse-binarycif" }
+foldparse-mmcif = { version = "0.1.0", path = "foldparse-mmcif" }
 foldparse-pdb = { version = "0.1.0", path = "foldparse-pdb" }
 
 # An overflow the checked arithmetic missed panics in our release builds instead of wrapping.

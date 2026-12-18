@@ -3,6 +3,16 @@
 version = 4
 
 [[package]]
+name = "foldparse"
+version = "0.1.0"
+dependencies = [
+ "foldparse-binarycif",
+ "foldparse-mmcif",
+ "foldparse-model",
+ "foldparse-pdb",
+]
+
+[[package]]
 name = "foldparse-binarycif"
 version = "0.1.0"
 dependencies = [

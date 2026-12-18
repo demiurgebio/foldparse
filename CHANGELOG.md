@@ -4,6 +4,13 @@ All notable changes to foldParse are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **`foldparse`** 0.1.0 — the readers in one dependency: it re-exports `foldparse-model` and,
+  behind the default features `binarycif`, `mmcif` and `pdb`, the three readers. No code of
+  its own; `no_std + alloc`, no dependencies outside foldParse.
+
 ## [0.1.0]
 
 First public release. On crates.io: `foldparse-msgpack`, `foldparse-model`, `foldparse-codecs`,

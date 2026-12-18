@@ -3,9 +3,10 @@
 **BinaryCIF, mmCIF, and legacy-PDB readers for Rust**, over one columnar `AtomArray`
 model — with bit-exact `float64` coordinates.
 
-On crates.io: `foldparse-msgpack`, `foldparse-model`, `foldparse-codecs` and the readers
-`foldparse-binarycif`, `foldparse-mmcif` and `foldparse-pdb`. On PyPI: the Python wheel
-`foldparse`. `foldparse-msa` is in this repository only.
+On crates.io: `foldparse-msgpack`, `foldparse-model`, `foldparse-codecs`, the readers
+`foldparse-binarycif`, `foldparse-mmcif` and `foldparse-pdb`, and `foldparse`, which re-exports
+the model and the three readers in one dependency. On PyPI: the Python wheel `foldparse`.
+`foldparse-msa` is in this repository only.
 
 ```toml
 [dependencies]

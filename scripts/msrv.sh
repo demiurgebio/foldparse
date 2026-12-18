@@ -23,7 +23,7 @@ set -eu
 mode=${1:-build}
 
 CRATES="foldparse-msgpack foldparse-model foldparse-codecs
-foldparse-binarycif foldparse-mmcif foldparse-pdb"
+foldparse-binarycif foldparse-mmcif foldparse-pdb foldparse"
 
 case $mode in
   --toolchain | build) ;;

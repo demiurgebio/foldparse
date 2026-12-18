@@ -12,6 +12,7 @@ foldparse-model
 foldparse-binarycif  → foldparse-codecs, foldparse-model, foldparse-msgpack
 foldparse-mmcif      → foldparse-model
 foldparse-pdb        → foldparse-model
+foldparse            → foldparse-binarycif, foldparse-mmcif, foldparse-model, foldparse-pdb
 foldparse-msa
 foldparse-python     → foldparse-binarycif, foldparse-mmcif, foldparse-model, foldparse-msa, foldparse-pdb
 ```
