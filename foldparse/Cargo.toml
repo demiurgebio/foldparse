@@ -4,7 +4,7 @@
 # its own. no_std, zero external runtime deps.
 [package]
 name = "foldparse"
-description = "BinaryCIF, PDBx/mmCIF and legacy PDB readers and writers over one columnar AtomArray, in one dependency. no_std + alloc."
+description = "BinaryCIF, PDBx/mmCIF and legacy PDB readers over one columnar AtomArray, in one dependency. no_std + alloc."
 keywords = ["mmcif", "binarycif", "pdb", "protein", "structural-biology"]
 categories = ["parser-implementations", "science::bioinformatics", "no-std"]
 readme = "README.md"

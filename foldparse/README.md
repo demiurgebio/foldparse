@@ -3,14 +3,14 @@
 The foldParse readers in one dependency. This crate re-exports `foldparse-model` and, behind
 default features, the three readers, each of which fills the same columnar `AtomArray`:
 
-| Feature | Module | Reads and writes |
+| Feature | Module | Format |
 |---|---|---|
 | `binarycif` | `foldparse::binarycif` | BinaryCIF (`.bcif`), the format the RCSB PDB and AlphaFold DB serve |
 | `mmcif` | `foldparse::mmcif` | PDBx/mmCIF text |
 | `pdb` | `foldparse::pdb` | the legacy PDB format (`ATOM` and `HETATM` records) |
 
-`foldparse::model` is always there. Turn off default features and name the readers you want
-to build fewer of them. `no_std` with `alloc`, no dependencies outside foldParse. Each
+`foldparse::model` is always there. To build fewer readers, turn off default features and
+enable the ones you need. `no_std` with `alloc`, no dependencies outside foldParse. Each
 reader's own README says what it reads and what it does not. Part of
 [foldParse](https://github.com/demiurgebio/foldparse).
 

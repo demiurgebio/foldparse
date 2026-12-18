@@ -7,11 +7,12 @@
 //! re-exports [`model`] (`foldparse-model`) and, behind default features, the three
 //! readers that fill its [`AtomArray`]:
 //!
-//! - `binarycif` → [`binarycif`] (`foldparse-binarycif`): BinaryCIF.
-//! - `mmcif` → [`mmcif`] (`foldparse-mmcif`): PDBx/mmCIF text.
-//! - `pdb` → [`pdb`] (`foldparse-pdb`): the legacy PDB format.
+//! - `binarycif` (`foldparse-binarycif`): BinaryCIF.
+//! - `mmcif` (`foldparse-mmcif`): PDBx/mmCIF text.
+//! - `pdb` (`foldparse-pdb`): the legacy PDB format.
 //!
-//! Turn off default features and name the readers you want to build fewer of them.
+//! Each feature adds the module of the same name. To build fewer readers, turn off default
+//! features and enable the ones you need.
 
 pub use foldparse_model as model;
 pub use foldparse_model::{AtomArray, Model, ModelError, ModelSelector};

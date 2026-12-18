@@ -178,7 +178,8 @@ lints:
 
 # Every frame the code ships or is built in: both lint toolchains, debug and release,
 # the host with all targets, the libraries on $(NOSTD_TARGET), the fuzz workspace and
-# the python crate. No crate has a feature, so there is no feature leg.
+# the python crate. There is no feature leg: foldparse's features gate re-exports only,
+# and its default build has all of them on.
 clippy:
 	@echo "== CLIPPY (-D warnings; $(LINT_TOOLCHAINS); debug, release; host, $(NOSTD_TARGET), fuzz, python) =="
 	@for tc in $(LINT_TOOLCHAINS); do for p in "" --release; do \
